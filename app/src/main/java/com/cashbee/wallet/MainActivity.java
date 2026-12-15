@@ -1,7 +1,9 @@
 package com.cashbee.wallet;
 
 import android.app.Activity;
-import android.os.Bundle;\nimport android.graphics.Color;\nimport android.view.Window;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.view.Window;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -12,7 +14,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);\n        Window window = getWindow();\n        window.setStatusBarColor(Color.rgb(16, 17, 15));\n        window.setNavigationBarColor(Color.rgb(16, 17, 15));\n        window.getDecorView().setSystemUiVisibility(0);
+        super.onCreate(savedInstanceState);
+        Window window = getWindow();
+        window.setStatusBarColor(Color.rgb(16, 17, 15));
+        window.setNavigationBarColor(Color.rgb(16, 17, 15));
+        window.getDecorView().setSystemUiVisibility(0);
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
