@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#123d35">
+<title>cash bee</title>
+<style>
+:root{--green:#123d35;--green2:#1b6555;--mint:#e8f4ef;--ink:#172a25;--muted:#75827d;--line:#e5ece8;--white:#fff;--red:#c74c4c}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:var(--ink);font-family:Arial,Helvetica,sans-serif}button,input{font:inherit}button{cursor:pointer;border:0}.app{max-width:520px;min-height:100vh;margin:auto;background:#f7f9f8;padding-bottom:82px}.top{background:var(--green);color:#fff;padding:24px 20px 28px;border-radius:0 0 24px 24px}.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:800;letter-spacing:-.5px}.bee{width:38px;height:38px;border-radius:13px;background:#f5c84c;color:#19382f;display:grid;place-items:center;font-size:23px}.demo{display:inline-block;margin-top:12px;padding:5px 9px;border-radius:20px;background:#28594e;color:#d7eee5;font-size:10px;font-weight:700;letter-spacing:1px}.balance-label{margin-top:24px;color:#c8ddd5;font-size:13px}.balance{font-size:36px;font-weight:750;margin-top:5px;letter-spacing:-1px}.content{padding:18px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 4px 16px #163d3210}.section-title{font-size:16px;font-weight:750;margin:2px 0 14px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.action{background:var(--mint);border-radius:14px;padding:14px 5px;text-align:center;color:var(--green);font-size:12px;font-weight:700}.action span{display:block;font-size:22px;margin-bottom:7px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px}.field input{width:100%;border:1px solid #dce6e0;border-radius:12px;padding:13px;background:#fbfdfc;outline:none}.field input:focus{border-color:var(--green2)}.primary{width:100%;padding:14px;border-radius:12px;background:var(--green);color:#fff;font-weight:700}.secondary{padding:11px 14px;border-radius:11px;background:var(--mint);color:var(--green);font-weight:700}.muted{color:var(--muted);font-size:12px;line-height:1.5}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.tx{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.txicon{width:38px;height:38px;border-radius:13px;background:var(--mint);display:grid;place-items:center;color:var(--green);font-weight:800}.txmain{flex:1;min-width:0}.txname{font-weight:700;font-size:13px}.txmeta{font-size:10px;color:var(--muted);margin-top:4px}.amount{font-weight:750;font-size:13px}.positive{color:#16835d}.negative{color:#bd5656}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:5}.nav button{background:none;color:#78857f;font-size:10px;padding:4px 12px}.nav button b{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:var(--green);font-weight:800}.screen{display:none}.screen.active{display:block}.notice{background:#fff8df;border:1px solid #f0df9b;color:#6d5a19;border-radius:12px;padding:12px;font-size:11px;line-height:1.5;margin-bottom:14px}.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}.link{color:var(--green2);font-weight:700;background:none;padding:8px 0}.auth{padding:30px 22px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}.auth .card{padding:22px}.small{font-size:11px;color:var(--muted)}.danger{color:var(--red)}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="auth" class="auth">
+  <div class="brand" style="justify-content:center;color:#123d35"><div class="bee">🐝</div> cash bee</div>
+  <p class="muted" style="text-align:center;margin:10px 0 24px">Your Money, Your Way.</p>
+  <div class="card">
+    <div class="section-title" id="authTitle">Create your test wallet</div>
+    <div class="notice">DEMO ONLY — This app uses simulated balances and local test accounts. No real money or payments.</div>
+    <div id="signupFields">
+      <div class="field"><label>Your name</label><input id="name" placeholder="Enter your name" maxlength="32"></div>
+      <div class="field"><label>Mobile number / Username</label><input id="phone" placeholder="e.g. 01700000000" maxlength="20"></div>
+      <div class="field"><label>Create 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+      <button class="primary" onclick="signup()">Create test account</button>
+      <p class="small">Already have an account? <button class="link" onclick="toggleAuth(false)">Log in</button></p>
+    </div>
+    <div id="loginFields" class="hidden">
+      <div class="field"><label>Mobile number / Username</label><input id="loginPhone" placeholder="Your username"></div>
+      <div class="field"><label>4-digit PIN</label><input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+      <button class="primary" onclick="login()">Log in</button>
+      <p class="small">New here? <button class="link" onclick="toggleAuth(true)">Create account</button></p>
+    </div>
+  </div>
+  <p class="small" style="text-align:center">CashBee • Local prototype v0.1.0</p>
+</div>
+
+<div id="app" class="app hidden">
+  <header class="top">
+    <div class="row"><div class="brand"><div class="bee">🐝</div> cash bee</div><button onclick="logout()" style="background:#28594e;color:white;border-radius:10px;padding:9px 12px;font-size:11px">Log out</button></div>
+    <div class="demo">● DEMO WALLET</div>
+    <div class="balance-label">Available test balance</div>
+    <div class="balance" id="balance">৳ 0.00</div>
+    <div id="welcome" style="color:#c8ddd5;font-size:12px;margin-top:5px">Welcome</div>
+  </header>
+  <main class="content">
+    <section id="home" class="screen active">
+      <div class="card">
+        <div class="section-title">Quick actions</div>
+        <div class="actions">
+          <button class="action" onclick="show('send')"><span>↗</span>Send Money</button>
+          <button class="action" onclick="show('history')"><span>◷</span>History</button>
+          <button class="action" onclick="show('accounts')"><span>♙</span>Accounts</button>
+        </div>
+      </div>
+      <div class="notice">All balances and transfers are simulated on this device only. They have no cash value and cannot be withdrawn.</div>
+      <div class="card"><div class="row"><div class="section-title">Recent transactions</div><button class="link" onclick="show('history')">See all</button></div><div id="recent"></div></div>
+    </section>
+    <section id="send" class="screen">
+      <div class="card">
+        <div class="section-title">Send Money</div>
+        <div class="notice">Test transfer between accounts created on this device. No real payment is made.</div>
+        <div class="field"><label>Receiver account</label><select id="receiver" style="width:100%;padding:13px;border:1px solid #dce6e0;border-radius:12px;background:white"></select></div>
+        <div class="field"><label>Amount (৳)</label><input id="sendAmount" type="number" min="1" max="100000" step="1" placeholder="Enter amount"></div>
+        <div class="field"><label>Your 4-digit PIN</label><input id="sendPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+        <button class="primary" onclick="sendMoney()">Confirm test transfer</button>
+      </div>
+    </section>
+    <section id="history" class="screen"><div class="card"><div class="section-title">Transaction history</div><div id="transactions"></div></div></section>
+    <section id="accounts" class="screen">
+      <div class="card"><div class="section-title">Your test accounts</div><div id="accountList"></div></div>
+      <div class="card"><div class="section-title">Create another account</div>
+        <div class="field"><label>Name</label><input id="newName" maxlength="32" placeholder="Account name"></div>
+        <div class="field"><label>Mobile / Username</label><input id="newPhone" maxlength="20" placeholder="Unique username"></div>
+        <div class="field"><label>4-digit PIN</label><input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+        <button class="primary" onclick="addAccount()">Create local test account</button>
+      </div>
+      <div class="card"><div class="section-title">About this prototype</div><p class="muted">CashBee v0.1.0 • Data is stored only in this app on this device. Clearing app data may erase accounts. This is not a production wallet.</p></div>
+    </section>
+  </main>
+  <nav class="nav">
+    <button class="active" data-tab="home" onclick="show('home')"><b>⌂</b>Home</button>
+    <button data-tab="send" onclick="show('send')"><b>↗</b>Send</button>
+    <button data-tab="history" onclick="show('history')"><b>◷</b>History</button>
+    <button data-tab="accounts" onclick="show('accounts')"><b>♙</b>Accounts</button>
+  </nav>
+</div>
+<script>
+const KEY='cashbee_local_demo_v1';
+let state=load(), current=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{users:[],tx:[]}}catch(e){return {users:[],tx:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return '৳ '+Number(n||0).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function toggleAuth(signup){document.getElementById('signupFields').classList.toggle('hidden',!signup);document.getElementById('loginFields').classList.toggle('hidden',signup);document.getElementById('authTitle').textContent=signup?'Create your test wallet':'Log in to CashBee'}
+function validPin(p){return /^\d{4}$/.test(p)}
+function signup(){let name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim(),pin=document.getElementById('pin').value;if(!name||!phone||!validPin(pin))return alert('Enter your name, username and a 4-digit PIN.');if(state.users.some(u=>u.phone.toLowerCase()===phone.toLowerCase()))return alert('This username already exists on this device.');let u={id:'CB'+Date.now().toString(36).toUpperCase(),name,phone,pin,balance:0,created:Date.now()};state.users.push(u);save();enter(u.id)}
+function login(){let phone=document.getElementById('loginPhone').value.trim(),pin=document.getElementById('loginPin').value,u=state.users.find(x=>x.phone.toLowerCase()===phone.toLowerCase()&&x.pin===pin);if(!u)return alert('Account or PIN is incorrect.');enter(u.id)}
+function enter(id){current=id;document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render();show('home')}
+function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('auth').classList.remove('hidden');toggleAuth(false)}
+function me(){return state.users.find(u=>u.id===current)}
+function show(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='send')fillReceivers();if(tab==='history')renderHistory();if(tab==='accounts')renderAccounts();if(tab==='home')renderRecent()}
+function fillReceivers(){let sel=document.getElementById('receiver');let others=state.users.filter(u=>u.id!==current);sel.innerHTML=others.length?others.map(u=>'<option value="'+u.id+'">'+esc(u.name)+' • '+esc(u.phone)+'</option>').join(''):'<option value="">Create another account first</option>'}
+function sendMoney(){let to=state.users.find(u=>u.id===document.getElementById('receiver').value),amount=Number(document.getElementById('sendAmount').value),pin=document.getElementById('sendPin').value,from=me();if(!to)return alert('Create another local account to receive a test transfer.');if(!Number.isSafeInteger(amount)||amount<=0)return alert('Enter a valid whole-number amount.');if(pin!==from.pin)return alert('Incorrect PIN.');if(amount>from.balance)return alert('Insufficient test balance.');from.balance-=amount;to.balance+=amount;let id='CBT'+Date.now().toString(36).toUpperCase();state.tx.unshift({id,from:from.id,to:to.id,amount,time:Date.now(),status:'SUCCESS'});save();document.getElementById('sendAmount').value='';document.getElementById('sendPin').value='';render();alert('Demo transfer completed. Transaction ID: '+id);show('home')}
+function addAccount(){let name=document.getElementById('newName').value.trim(),phone=document.getElementById('newPhone').value.trim(),pin=document.getElementById('newPin').value;if(!name||!phone||!validPin(pin))return alert('Enter name, username and a 4-digit PIN.');if(state.users.some(u=>u.phone.toLowerCase()===phone.toLowerCase()))return alert('Username already exists.');state.users.push({id:'CB'+Date.now().toString(36).toUpperCase(),name,phone,pin,balance:0,created:Date.now()});save();['newName','newPhone','newPin'].forEach(x=>document.getElementById(x).value='');renderAccounts();fillReceivers();alert('Local test account created. Log out to sign in to it.')}
+function txRow(t){let incoming=t.to===current,other=state.users.find(u=>u.id===(incoming?t.from:t.to));return '<div class="tx"><div class="txicon">'+(incoming?'↓':'↑')+'</div><div class="txmain"><div class="txname">'+(incoming?'Received from ':'Sent to ')+esc(other?other.name:'Account')+'</div><div class="txmeta">'+esc(t.id)+' • '+new Date(t.time).toLocaleString()+'</div></div><div class="amount '+(incoming?'positive':'negative')+'">'+(incoming?'+':'−')+money(t.amount)+'</div></div>'}
+function myTx(){return state.tx.filter(t=>t.from===current||t.to===current)}
+function renderRecent(){let list=myTx().slice(0,4);document.getElementById('recent').innerHTML=list.length?list.map(txRow).join(''):'<div class="empty">No transactions yet</div>'}
+function renderHistory(){let list=myTx();document.getElementById('transactions').innerHTML=list.length?list.map(txRow).join(''):'<div class="empty">Your transactions will appear here.</div>'}
+function renderAccounts(){document.getElementById('accountList').innerHTML=state.users.map(u=>'<div class="tx"><div class="txicon">♙</div><div class="txmain"><div class="txname">'+esc(u.name)+(u.id===current?' (You)':'')+'</div><div class="txmeta">'+esc(u.phone)+' • '+esc(u.id)+'</div></div><div class="amount">'+money(u.balance)+'</div></div>').join('')}
+function render(){let u=me();if(!u)return;document.getElementById('balance').textContent=money(u.balance);document.getElementById('welcome').textContent='Welcome, '+u.name;renderRecent();fillReceivers()}
+if(state.users.length)toggleAuth(false);else toggleAuth(true);
+</script>
+</body>
+</html>
