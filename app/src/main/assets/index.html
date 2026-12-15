@@ -16,7 +16,7 @@
   <p class="muted" style="text-align:center;margin:10px 0 24px;color:#bdb9a9">Your Money, Your Way.</p>
   <div class="card">
     <div class="section-title" id="authTitle">Create your test wallet</div>
-    <div class="notice">DEMO ONLY — This app uses simulated balances and local test accounts. No real money or payments.</div>
+    <div class="notice">DEMO ONLY — Every test account starts with ৳5,000 simulated balance. This is not real money and cannot be withdrawn.</div>
     <div id="signupFields">
       <div class="field"><label>Your name</label><input id="name" placeholder="Enter your name" maxlength="32"></div>
       <div class="field"><label>Mobile number / Username</label><input id="phone" placeholder="e.g. 01700000000" maxlength="20"></div>
@@ -38,7 +38,7 @@
   <header class="top">
     <div class="row"><div class="brand"><div class="bee">🐝</div> cash bee</div><button onclick="logout()" style="background:#393018;color:#ffdf68;border:1px solid #514522;border-radius:10px;padding:9px 12px;font-size:11px">Log out</button></div>
     <div class="demo">● DEMO WALLET</div>
-    <div class="balance-label">Available test balance</div>
+    <div class="balance-label">Available demo balance</div>
     <div class="balance" id="balance">৳ 0.00</div>
     <div id="welcome" style="color:#c8ddd5;font-size:12px;margin-top:5px">Welcome</div>
   </header>
@@ -52,13 +52,13 @@
           <button class="action" onclick="show('accounts')"><span>♙</span>Accounts</button>
         </div>
       </div>
-      <div class="notice">All balances and transfers are simulated on this device only. They have no cash value and cannot be withdrawn.</div>
+      <div class="notice">৳5,000 starter balance is for testing only. All transfers stay on this device; no real money is moved.</div>
       <div class="card"><div class="row"><div class="section-title">Recent transactions</div><button class="link" onclick="show('history')">See all</button></div><div id="recent"></div></div>
     </section>
     <section id="send" class="screen">
       <div class="card">
         <div class="section-title">Send Money</div>
-        <div class="notice">Test transfer between accounts created on this device. No real payment is made.</div>
+        <div class="notice">Send simulated money to another CashBee test account on this device. No real payment is made.</div>
         <div class="field"><label>Receiver account</label><select id="receiver"></select></div>
         <div class="field"><label>Amount (৳)</label><input id="sendAmount" type="number" min="1" max="100000" step="1" placeholder="Enter amount"></div>
         <div class="field"><label>Your 4-digit PIN</label><input id="sendPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
@@ -68,7 +68,7 @@
     <section id="history" class="screen"><div class="card"><div class="section-title">Transaction history</div><div id="transactions"></div></div></section>
     <section id="accounts" class="screen">
       <div class="card"><div class="section-title">Your test accounts</div><div id="accountList"></div></div>
-      <div class="card"><div class="section-title">Add demo balance</div><div class="notice">TEST TOOL ONLY — Add simulated funds to the currently signed-in account so you can test transfers. This does not add real money.</div><div class="field"><label>Amount (৳)</label><input id="demoAmount" type="number" min="1" max="100000" step="1" placeholder="Enter demo amount"></div><button class="primary" onclick="addDemoBalance()">Add test balance</button></div>
+      <div class="card"><div class="section-title">Demo balance tools</div><div class="notice">Starter ৳5,000 is automatically added once to each test account. You can add more simulated balance here if needed.</div><div class="field"><label>Amount (৳)</label><input id="demoAmount" type="number" min="1" max="100000" step="1" placeholder="Enter demo amount"></div><button class="primary" onclick="addDemoBalance()">Add test balance</button></div>
       <div class="card"><div class="section-title">Create another account</div>
         <div class="field"><label>Name</label><input id="newName" maxlength="32" placeholder="Account name"></div>
         <div class="field"><label>Mobile / Username</label><input id="newPhone" maxlength="20" placeholder="Unique username"></div>
@@ -90,11 +90,13 @@ const KEY='cashbee_local_demo_v1';
 let state=load(), current=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{users:[],tx:[]}}catch(e){return {users:[],tx:[]}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function grantStarterBalance(u){u.balance=Number(u.balance||0)+5000;u.cashbeeStarterV1=true;let id='CBW'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();state.tx.unshift({id,from:'SYSTEM',to:u.id,amount:5000,time:Date.now(),type:'TOPUP',status:'SUCCESS'});}
+(function seedExistingAccounts(){let changed=false;state.users.forEach(u=>{if(!u.cashbeeStarterV1){grantStarterBalance(u);changed=true;}});if(changed)save();})();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(n){return '৳ '+Number(n||0).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function toggleAuth(signup){document.getElementById('signupFields').classList.toggle('hidden',!signup);document.getElementById('loginFields').classList.toggle('hidden',signup);document.getElementById('authTitle').textContent=signup?'Create your test wallet':'Log in to CashBee'}
 function validPin(p){return /^\d{4}$/.test(p)}
-function signup(){let name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim(),pin=document.getElementById('pin').value;if(!name||!phone||!validPin(pin))return alert('Enter your name, username and a 4-digit PIN.');if(state.users.some(u=>u.phone.toLowerCase()===phone.toLowerCase()))return alert('This username already exists on this device.');let u={id:'CB'+Date.now().toString(36).toUpperCase(),name,phone,pin,balance:0,created:Date.now()};state.users.push(u);save();enter(u.id)}
+function signup(){let name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim(),pin=document.getElementById('pin').value;if(!name||!phone||!validPin(pin))return alert('Enter your name, username and a 4-digit PIN.');if(state.users.some(u=>u.phone.toLowerCase()===phone.toLowerCase()))return alert('This username already exists on this device.');let u={id:'CB'+Date.now().toString(36).toUpperCase(),name,phone,pin,balance:0,created:Date.now()};grantStarterBalance(u);state.users.push(u);save();enter(u.id)}
 function login(){let phone=document.getElementById('loginPhone').value.trim(),pin=document.getElementById('loginPin').value,u=state.users.find(x=>x.phone.toLowerCase()===phone.toLowerCase()&&x.pin===pin);if(!u)return alert('Account or PIN is incorrect.');enter(u.id)}
 function enter(id){current=id;document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render();show('home')}
 function logout(){current=null;document.getElementById('app').classList.add('hidden');document.getElementById('auth').classList.remove('hidden');toggleAuth(false)}
@@ -103,7 +105,7 @@ function show(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.t
 function fillReceivers(){let sel=document.getElementById('receiver');let others=state.users.filter(u=>u.id!==current);sel.innerHTML=others.length?others.map(u=>'<option value="'+u.id+'">'+esc(u.name)+' • '+esc(u.phone)+'</option>').join(''):'<option value="">Create another account first</option>'}
 function sendMoney(){let to=state.users.find(u=>u.id===document.getElementById('receiver').value),amount=Number(document.getElementById('sendAmount').value),pin=document.getElementById('sendPin').value,from=me();if(!to)return alert('Create another local account to receive a test transfer.');if(!Number.isSafeInteger(amount)||amount<=0)return alert('Enter a valid whole-number amount.');if(pin!==from.pin)return alert('Incorrect PIN.');if(amount>from.balance)return alert('Insufficient test balance.');from.balance-=amount;to.balance+=amount;let id='CBT'+Date.now().toString(36).toUpperCase();state.tx.unshift({id,from:from.id,to:to.id,amount,time:Date.now(),status:'SUCCESS'});save();document.getElementById('sendAmount').value='';document.getElementById('sendPin').value='';render();alert('Demo transfer completed. Transaction ID: '+id);show('home')}
 function addDemoBalance(){let amount=Number(document.getElementById('demoAmount').value),u=me();if(!Number.isSafeInteger(amount)||amount<=0||amount>100000)return alert('Enter a whole-number demo amount from ৳1 to ৳100,000.');u.balance+=amount;let id='CBD'+Date.now().toString(36).toUpperCase();state.tx.unshift({id,from:'SYSTEM',to:u.id,amount,time:Date.now(),type:'TOPUP',status:'SUCCESS'});save();document.getElementById('demoAmount').value='';render();renderAccounts();alert('Demo balance added: '+money(amount));}
-function addAccount(){let name=document.getElementById('newName').value.trim(),phone=document.getElementById('newPhone').value.trim(),pin=document.getElementById('newPin').value;if(!name||!phone||!validPin(pin))return alert('Enter name, username and a 4-digit PIN.');if(state.users.some(u=>u.phone.toLowerCase()===phone.toLowerCase()))return alert('Username already exists.');state.users.push({id:'CB'+Date.now().toString(36).toUpperCase(),name,phone,pin,balance:0,created:Date.now()});save();['newName','newPhone','newPin'].forEach(x=>document.getElementById(x).value='');renderAccounts();fillReceivers();alert('Local test account created. Log out to sign in to it.')}
+function addAccount(){let name=document.getElementById('newName').value.trim(),phone=document.getElementById('newPhone').value.trim(),pin=document.getElementById('newPin').value;if(!name||!phone||!validPin(pin))return alert('Enter name, username and a 4-digit PIN.');if(state.users.some(u=>u.phone.toLowerCase()===phone.toLowerCase()))return alert('Username already exists.');state.users.push({id:'CB'+Date.now().toString(36).toUpperCase(),name,phone,pin,balance:0,created:Date.now()});grantStarterBalance(state.users[state.users.length-1]);save();['newName','newPhone','newPin'].forEach(x=>document.getElementById(x).value='');renderAccounts();fillReceivers();alert('Local test account created. Log out to sign in to it.')}
 function txRow(t){let topup=t.type==='TOPUP',incoming=topup||t.to===current,other=state.users.find(u=>u.id===(incoming?t.from:t.to));let title=topup?'Demo balance added':(incoming?'Received from ':'Sent to ')+(other?other.name:'Account');return '<div class="tx"><div class="txicon">'+(incoming?'↓':'↑')+'</div><div class="txmain"><div class="txname">'+esc(title)+'</div><div class="txmeta">'+esc(t.id)+' • '+new Date(t.time).toLocaleString()+'</div></div><div class="amount '+(incoming?'positive':'negative')+'">'+(incoming?'+':'−')+money(t.amount)+'</div></div>'}
 function myTx(){return state.tx.filter(t=>t.from===current||t.to===current)}
 function renderRecent(){let list=myTx().slice(0,4);document.getElementById('recent').innerHTML=list.length?list.map(txRow).join(''):'<div class="empty">No transactions yet</div>'}
