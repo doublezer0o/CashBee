@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#123d35">
+<meta name="theme-color" content="#10110f">
 <title>cash bee</title>
 <style>
 :root{--yellow:#f5c518;--yellow2:#ffd84d;--black:#11120f;--panel:#1b1c18;--panel2:#24251f;--ink:#f5f2e8;--muted:#a5a397;--line:#393a31;--white:#fff;--red:#ff7777}
@@ -36,7 +36,7 @@
 
 <div id="app" class="app hidden">
   <header class="top">
-    <div class="row"><div class="brand"><div class="bee">🐝</div> cash bee</div><button onclick="logout()" style="background:#28594e;color:white;border-radius:10px;padding:9px 12px;font-size:11px">Log out</button></div>
+    <div class="row"><div class="brand"><div class="bee">🐝</div> cash bee</div><button onclick="logout()" style="background:#393018;color:#ffdf68;border:1px solid #514522;border-radius:10px;padding:9px 12px;font-size:11px">Log out</button></div>
     <div class="demo">● DEMO WALLET</div>
     <div class="balance-label">Available test balance</div>
     <div class="balance" id="balance">৳ 0.00</div>
@@ -59,7 +59,7 @@
       <div class="card">
         <div class="section-title">Send Money</div>
         <div class="notice">Test transfer between accounts created on this device. No real payment is made.</div>
-        <div class="field"><label>Receiver account</label><select id="receiver" style="width:100%;padding:13px;border:1px solid #dce6e0;border-radius:12px;background:white"></select></div>
+        <div class="field"><label>Receiver account</label><select id="receiver"></select></div>
         <div class="field"><label>Amount (৳)</label><input id="sendAmount" type="number" min="1" max="100000" step="1" placeholder="Enter amount"></div>
         <div class="field"><label>Your 4-digit PIN</label><input id="sendPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
         <button class="primary" onclick="sendMoney()">Confirm test transfer</button>
@@ -68,7 +68,7 @@
     <section id="history" class="screen"><div class="card"><div class="section-title">Transaction history</div><div id="transactions"></div></div></section>
     <section id="accounts" class="screen">
       <div class="card"><div class="section-title">Your test accounts</div><div id="accountList"></div></div>
-      <div class="card"><div class="section-title">Create another account</div>
+      <div class="card"><div class="section-title">Add demo balance</div><div class="notice">TEST TOOL ONLY — Add simulated funds to the currently signed-in account so you can test transfers. This does not add real money.</div><div class="field"><label>Amount (৳)</label><input id="demoAmount" type="number" min="1" max="100000" step="1" placeholder="Enter demo amount"></div><button class="primary" onclick="addDemoBalance()">Add test balance</button></div>\n      <div class="card"><div class="section-title">Create another account</div>
         <div class="field"><label>Name</label><input id="newName" maxlength="32" placeholder="Account name"></div>
         <div class="field"><label>Mobile / Username</label><input id="newPhone" maxlength="20" placeholder="Unique username"></div>
         <div class="field"><label>4-digit PIN</label><input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
@@ -101,8 +101,8 @@ function me(){return state.users.find(u=>u.id===current)}
 function show(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='send')fillReceivers();if(tab==='history')renderHistory();if(tab==='accounts')renderAccounts();if(tab==='home')renderRecent()}
 function fillReceivers(){let sel=document.getElementById('receiver');let others=state.users.filter(u=>u.id!==current);sel.innerHTML=others.length?others.map(u=>'<option value="'+u.id+'">'+esc(u.name)+' • '+esc(u.phone)+'</option>').join(''):'<option value="">Create another account first</option>'}
 function sendMoney(){let to=state.users.find(u=>u.id===document.getElementById('receiver').value),amount=Number(document.getElementById('sendAmount').value),pin=document.getElementById('sendPin').value,from=me();if(!to)return alert('Create another local account to receive a test transfer.');if(!Number.isSafeInteger(amount)||amount<=0)return alert('Enter a valid whole-number amount.');if(pin!==from.pin)return alert('Incorrect PIN.');if(amount>from.balance)return alert('Insufficient test balance.');from.balance-=amount;to.balance+=amount;let id='CBT'+Date.now().toString(36).toUpperCase();state.tx.unshift({id,from:from.id,to:to.id,amount,time:Date.now(),status:'SUCCESS'});save();document.getElementById('sendAmount').value='';document.getElementById('sendPin').value='';render();alert('Demo transfer completed. Transaction ID: '+id);show('home')}
-function addAccount(){let name=document.getElementById('newName').value.trim(),phone=document.getElementById('newPhone').value.trim(),pin=document.getElementById('newPin').value;if(!name||!phone||!validPin(pin))return alert('Enter name, username and a 4-digit PIN.');if(state.users.some(u=>u.phone.toLowerCase()===phone.toLowerCase()))return alert('Username already exists.');state.users.push({id:'CB'+Date.now().toString(36).toUpperCase(),name,phone,pin,balance:0,created:Date.now()});save();['newName','newPhone','newPin'].forEach(x=>document.getElementById(x).value='');renderAccounts();fillReceivers();alert('Local test account created. Log out to sign in to it.')}
-function txRow(t){let incoming=t.to===current,other=state.users.find(u=>u.id===(incoming?t.from:t.to));return '<div class="tx"><div class="txicon">'+(incoming?'↓':'↑')+'</div><div class="txmain"><div class="txname">'+(incoming?'Received from ':'Sent to ')+esc(other?other.name:'Account')+'</div><div class="txmeta">'+esc(t.id)+' • '+new Date(t.time).toLocaleString()+'</div></div><div class="amount '+(incoming?'positive':'negative')+'">'+(incoming?'+':'−')+money(t.amount)+'</div></div>'}
+function addDemoBalance(){let amount=Number(document.getElementById('demoAmount').value),u=me();if(!Number.isSafeInteger(amount)||amount<=0||amount>100000)return alert('Enter a whole-number demo amount from ৳1 to ৳100,000.');u.balance+=amount;let id='CBD'+Date.now().toString(36).toUpperCase();state.tx.unshift({id,from:'SYSTEM',to:u.id,amount,time:Date.now(),type:'TOPUP',status:'SUCCESS'});save();document.getElementById('demoAmount').value='';render();renderAccounts();alert('Demo balance added: '+money(amount));}\nfunction addAccount(){let name=document.getElementById('newName').value.trim(),phone=document.getElementById('newPhone').value.trim(),pin=document.getElementById('newPin').value;if(!name||!phone||!validPin(pin))return alert('Enter name, username and a 4-digit PIN.');if(state.users.some(u=>u.phone.toLowerCase()===phone.toLowerCase()))return alert('Username already exists.');state.users.push({id:'CB'+Date.now().toString(36).toUpperCase(),name,phone,pin,balance:0,created:Date.now()});save();['newName','newPhone','newPin'].forEach(x=>document.getElementById(x).value='');renderAccounts();fillReceivers();alert('Local test account created. Log out to sign in to it.')}
+function txRow(t){let topup=t.type==='TOPUP',incoming=topup||t.to===current,other=state.users.find(u=>u.id===(incoming?t.from:t.to));let title=topup?'Demo balance added':(incoming?'Received from ':'Sent to ')+(other?other.name:'Account');return '<div class="tx"><div class="txicon">'+(incoming?'↓':'↑')+'</div><div class="txmain"><div class="txname">'+esc(title)+'</div><div class="txmeta">'+esc(t.id)+' • '+new Date(t.time).toLocaleString()+'</div></div><div class="amount '+(incoming?'positive':'negative')+'">'+(incoming?'+':'−')+money(t.amount)+'</div></div>'}
 function myTx(){return state.tx.filter(t=>t.from===current||t.to===current)}
 function renderRecent(){let list=myTx().slice(0,4);document.getElementById('recent').innerHTML=list.length?list.map(txRow).join(''):'<div class="empty">No transactions yet</div>'}
 function renderHistory(){let list=myTx();document.getElementById('transactions').innerHTML=list.length?list.map(txRow).join(''):'<div class="empty">Your transactions will appear here.</div>'}
